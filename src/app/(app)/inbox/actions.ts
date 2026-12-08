@@ -145,7 +145,7 @@ export async function leadFromEmail(fd: FormData) {
   const clientName = (g.client ?? "New client").slice(0, 200);
   let { data: client } = await sb.from("clients").select("id").ilike("name", clientName).limit(1).maybeSingle();
   if (!client) {
-    const ins = await sb.from("clients").insert({ name: clientName, kind: ["corporate", "agency", "private"].includes(g.client_kind ?? "") ? g.client_kind : "corporate", country: g.market ?? null, market: g.market ?? null, created_by: user.id }).select("id").single();
+    const ins = await sb.from("clients").insert({ name: clientName, kind: g.client_kind === "private" ? "direct" : g.client_kind === "agency" ? "agency" : "corporate", country: g.market ?? null, market: g.market ?? null, created_by: user.id }).select("id").single();
     if (ins.error) redirect(back({ m: id, folder, error: "The client could not be saved." }));
     client = ins.data;
   }

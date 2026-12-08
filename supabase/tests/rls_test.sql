@@ -176,3 +176,28 @@ exception when insufficient_privilege then raise notice 'ok  visitors cannot sav
 reset role;
 select pg_temp.assert((select title from public.itineraries where id='80000000-0000-0000-0000-000000000001')='Lisbon & Douro','itinerary untouched by visitor');
 \echo ALL ITINERARY TESTS PASSED
+
+-- ── Claude: connector tables are server-only; assistant conversations are private ──
+insert into public.oauth_clients(client_id, redirect_uris) values ('test-client', array['https://claude.ai/api/mcp/auth_callback']);
+insert into public.oauth_grants(profile_id, client_id, access_hash, sb_refresh_enc) values ('00000000-0000-0000-0000-000000000001','test-client','abc','enc');
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$ begin perform count(*) from public.oauth_grants; raise exception 'FAILED: browser read connector tokens';
+exception when insufficient_privilege then raise notice 'ok  even the admin cannot read connector tokens from the browser'; end $$;
+do $$ begin perform count(*) from public.oauth_clients; raise exception 'FAILED: browser read oauth clients';
+exception when insufficient_privilege then raise notice 'ok  oauth clients are server-only'; end $$;
+insert into public.assistant_threads(id, title) values ('90000000-0000-0000-0000-000000000001','Admin chat');
+insert into public.assistant_messages(thread_id, role, content) values ('90000000-0000-0000-0000-000000000001','user','[{"type":"text","text":"hi"}]');
+select pg_temp.assert((select count(*) from public.assistant_messages)=1,'owner reads own assistant messages');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+select pg_temp.assert((select count(*) from public.assistant_threads)=0,'other staff cannot see someone else''s assistant chats');
+select pg_temp.assert((select count(*) from public.assistant_messages)=0,'other staff cannot read someone else''s assistant messages');
+do $$ begin insert into public.assistant_messages(thread_id, role, content) values ('90000000-0000-0000-0000-000000000001','user','[]'); raise exception 'FAILED: wrote into another person''s chat';
+exception when insufficient_privilege then raise notice 'ok  cannot write into another person''s chat'; end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+select pg_temp.assert((select count(*) from public.assistant_threads)=0,'client accounts see no assistant chats');
+reset role;
+set role anon;
+do $$ begin perform count(*) from public.assistant_threads; raise exception 'FAILED: visitors read assistant chats';
+exception when insufficient_privilege then raise notice 'ok  visitors cannot read assistant chats'; end $$;
+reset role;
+\echo ALL CLAUDE TESTS PASSED

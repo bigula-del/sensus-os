@@ -5,7 +5,11 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 // Pages anyone can open without signing in.
 const PUBLIC_PATHS = ["/login", "/auth", "/set-password", "/p/", "/f/", "/sign/", "/i/"];
 
+// Machine endpoints for the Claude connector: they authenticate with their own tokens, not the login cookie.
+const TOKEN_PATHS = ["/api/mcp", "/api/oauth/", "/.well-known/"];
+
 export async function proxy(request: NextRequest) {
+  if (TOKEN_PATHS.some((p) => request.nextUrl.pathname.startsWith(p))) return NextResponse.next();
   try {
     return await guard(request);
   } catch (e) {
@@ -47,7 +51,7 @@ async function guard(request: NextRequest) {
   if (!user && !PUBLIC_PATHS.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
+    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
   return response;

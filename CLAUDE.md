@@ -70,4 +70,11 @@ Itineraries (/itineraries, Travefy/Tern style): itineraries / itinerary_days / i
 save_itinerary(); travellers open /i/[token] via client_itinerary() (Shared only, no internal notes, no prices); print-to-PDF; public
 `itinerary-media` bucket for photos; Wikimedia Commons photo search + Wikipedia descriptions (src/lib/web-content.ts); AI draft/polish via src/lib/ai.ts;
 start from a proposal (no prices), duplicate as template, content library, send link by email.
+Claude: shared actions in src/lib/agent/tools.ts (25 tools, zod schemas, run with the person's own Supabase session so RLS applies; never HR).
+(a) Claude connector = remote MCP server at /api/mcp (mcp-handler 2 + @modelcontextprotocol/server 2), OAuth 2.1 authorization server in
+src/lib/agent/oauth.ts: DCR at /api/oauth/register (only claude.ai/claude.com callbacks + loopback), consent at /oauth/authorize, PKCE S256,
+rotating refresh tokens at /api/oauth/token, discovery under /.well-known/. Each connection holds a dedicated Supabase session (magic-link
+token verified server-side), encrypted in oauth_grants (service-role only). Revoke in /settings/claude.
+(b) In-app assistant at /assistant (src/lib/agent/assistant.ts, Anthropic Messages API tool loop, conversations in assistant_threads/messages,
+private per person). Needs ANTHROPIC_API_KEY; model via ANTHROPIC_ASSISTANT_MODEL or ANTHROPIC_MODEL.
 Next: Outlook calendar sync, Marketing (needs Meta/LinkedIn or a scheduler like Buffer).
