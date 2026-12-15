@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mailConfigured } from "@/lib/mail";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -12,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next, error } = await searchParams;
   return (
     <main className="login">
-      <LoginForm next={next} notice={error ? NOTICES[error] : undefined} />
+      <LoginForm next={next} notice={error ? NOTICES[error] : undefined} mailOn={mailConfigured()} />
     </main>
   );
 }
