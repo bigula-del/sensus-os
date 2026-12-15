@@ -77,4 +77,8 @@ rotating refresh tokens at /api/oauth/token, discovery under /.well-known/. Each
 token verified server-side), encrypted in oauth_grants (service-role only). Revoke in /settings/claude.
 (b) In-app assistant at /assistant (src/lib/agent/assistant.ts, Anthropic Messages API tool loop, conversations in assistant_threads/messages,
 private per person). Needs ANTHROPIC_API_KEY; model via ANTHROPIC_ASSISTANT_MODEL or ANTHROPIC_MODEL.
+Passwords: Supabase's built-in email is NOT used. "Forgot password" builds the recovery link with admin.generateLink and sends it via
+src/lib/mail.ts (Microsoft Graph app-only Mail.Send, SMTP_URL e.g. Gmail app password, or Resend; MAIL_FROM). Without a sender, people use a
+personal recovery code (src/lib/recovery.ts; fingerprint in auth app_metadata, single use, 5 tries then 15 min lock) from /settings/security.
+A one-time admin bootstrap code (hash in recovery.ts) expires 2026-12-31. Admin can still reset others in Team & access.
 Next: Outlook calendar sync, Marketing (needs Meta/LinkedIn or a scheduler like Buffer).

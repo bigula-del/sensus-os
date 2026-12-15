@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="avatar">{profile.initials || initialsOf(profile.full_name) || "?"}</div>
           <div style={{ minWidth: 0 }}>
             <div>{profile.full_name}</div>
-            <div style={{ color: "#8E8D82", fontSize: 12 }}>{ROLE_LABEL[profile.role]} · <Link href="/set-password" style={{ color: "#8E8D82" }}>Change password</Link></div>
+            <div style={{ color: "#8E8D82", fontSize: 12 }}>{ROLE_LABEL[profile.role]} · <Link href="/settings/security" style={{ color: "#8E8D82" }}>Password &amp; recovery</Link></div>
           </div>
           <form action={signOut} style={{ marginLeft: "auto" }}>
             <button className="btn sm ghost" style={{ color: "#D9D8CF" }}>Sign out</button>
