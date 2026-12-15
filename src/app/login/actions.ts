@@ -70,8 +70,11 @@ export async function recoverWithCode(_prev: unknown, fd: FormData): Promise<{ e
     const r = await redeemRecoveryCode(email, code);
     if (r.error) return { error: r.error };
     userId = r.userId;
-  } catch {
-    return { error: "Sensus OS could not check the code right now. Try again in a minute." };
+  } catch (e) {
+    const m = e instanceof Error ? e.message : String(e);
+    console.error("recovery check failed:", m);
+    const why = m.startsWith("SETUP") ? "server key setting" : m.replace(/sb_(secret|publishable)_[\w-]+/g, "[key]").slice(0, 120);
+    return { error: `Sensus OS could not check the code right now (${why}). Tell Claude this message.` };
   }
   const { error } = await supabaseAdmin().auth.admin.updateUserById(userId!, { password });
   if (error) return { error: "That password could not be saved. Try a different one." };
